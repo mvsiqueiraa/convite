@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convite de Outorga — Marcos Vinicius</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=Pacifico&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-deep: #060e1f;
+    --blue-mid: #1a3a6b;
+    --blue-bright: #1e6aff;
+    --blue-sky: #4da6ff;
+    --blue-light: #a8d4ff;
+    --gold: #f5c842;
+    --gold-light: #ffe88a;
+    --white: #f7f9ff;
+    --green-code: #00ff9f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--blue-deep);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--white);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* MATRIX CANVAS */
+  #matrix-canvas {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.07;
+  }
+
+  /* STARS */
+  #stars-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+  /* BUBBLES */
+  .bubbles { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .code-symbol {
+    position: absolute; bottom: -60px; opacity: 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-weight: 700;
+    animation: floatUp linear infinite;
+    user-select: none;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(-8deg); opacity: 0; }
+    6%   { opacity: 1; }
+    88%  { opacity: 0.6; }
+    100% { transform: translateY(-110vh) rotate(12deg); opacity: 0; }
+  }
+
+  /* BINARY FLOAT */
+  .binary-float {
+    position: fixed; z-index: 2; pointer-events: none;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--blue-bright); font-size: 0.65rem;
+    opacity: 0; animation: binaryDrift linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes binaryDrift {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    5% { opacity: 0.35; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-20vh) translateX(30px); opacity: 0; }
+  }
+
+  /* CONFETTI */
+  .confetti-piece { position: fixed; top: -20px; animation: confettiFall linear infinite; z-index: 5; pointer-events: none; border-radius: 2px; }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0.3; }
+  }
+
+  /* WRAPPER */
+  .wrapper { position: relative; z-index: 10; max-width: 680px; margin: 0 auto; padding: 48px 24px 64px; }
+
+  /* TOP */
+  .top-celebration { text-align: center; margin-bottom: 8px; animation: fadeDown 0.8s ease both; }
+  .top-celebration .emoji-row { font-size: 2rem; letter-spacing: 6px; display: block; margin-bottom: 4px; }
+  .badge { display: inline-block; background: var(--gold); color: var(--blue-deep); font-weight: 700; font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase; padding: 5px 18px; border-radius: 100px; margin-bottom: 20px; }
+
+  /* CODE BANNER */
+  .code-banner {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--green-code);
+    background: rgba(0,255,159,0.06);
+    border: 1px solid rgba(0,255,159,0.2);
+    border-radius: 10px;
+    padding: 10px 18px;
+    text-align: center;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease 0.2s both;
+    position: relative;
+    overflow: hidden;
+  }
+  .code-banner::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(0,255,159,0.04), transparent);
+    animation: scanline 2.5s linear infinite;
+  }
+  @keyframes scanline { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  .cursor { display: inline-block; animation: blink 1s step-end infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* FOTO */
+  .photo-wrapper {
+    position: relative; width: 220px; height: 220px;
+    margin: 0 auto 10px;
+    animation: popIn 0.9s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+  }
+  .photo-ring {
+    position: absolute; inset: -10px; border-radius: 50%;
+    border: 3px dashed var(--gold);
+    animation: spinSlow 18s linear infinite;
+  }
+  .photo-ring::before { content: '🎓'; position: absolute; top: 0; left: 50%; transform: translateX(-50%) translateY(-50%); font-size: 1.4rem; }
+  .photo-glow {
+    position: absolute; inset: -18px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(30,106,255,0.4) 0%, transparent 70%);
+    animation: pulseGlow 2.5s ease-in-out infinite;
+  }
+  .photo-circle {
+    width: 220px; height: 220px; border-radius: 50%; overflow: hidden;
+    border: 4px solid var(--blue-bright);
+    background: #ffffff;
+    position: relative; z-index: 2;
+  }
+  .photo-circle img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  @keyframes pulseGlow { 0%,100% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.08); opacity: 1; } }
+
+  /* NOME */
+  .grad-name {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1.8rem, 6vw, 2.8rem); line-height: 1.1;
+    text-align: center; margin: 22px 0 4px;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--blue-sky));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 2px 12px rgba(245,200,66,0.35));
+    animation: fadeUp 0.8s ease 0.4s both;
+  }
+  .grad-course {
+    text-align: center; font-size: 0.85rem; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--blue-light); margin-bottom: 8px;
+    animation: fadeUp 0.8s ease 0.5s both;
+  }
+  .grad-course-code {
+    text-align: center; margin-bottom: 32px;
+    animation: fadeUp 0.8s ease 0.55s both;
+  }
+  .grad-course-code span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--green-code);
+    background: rgba(0,255,159,0.07);
+    border: 1px solid rgba(0,255,159,0.18);
+    border-radius: 6px;
+    padding: 3px 12px;
+  }
+
+  /* CARD */
+  .card {
+    background: rgba(26,58,107,0.45); border: 1px solid rgba(77,166,255,0.25);
+    border-radius: 24px; padding: 36px 32px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: fadeUp 0.9s ease 0.6s both; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(30,106,255,0.2), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .invite-text { text-align: center; font-size: 1rem; color: var(--blue-light); line-height: 1.7; margin-bottom: 28px; }
+  .invite-text strong { color: var(--white); font-weight: 500; }
+
+  /* CODE LINE DECORATIVA */
+  .code-line {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    background: rgba(0,0,0,0.35);
+    border-left: 3px solid var(--green-code);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 16px;
+    margin-bottom: 24px;
+    color: var(--blue-light);
+  }
+  .code-line .kw { color: #79b8ff; }
+  .code-line .str { color: var(--green-code); }
+  .code-line .fn { color: #ffb86c; }
+  .code-line .num { color: var(--gold); }
+
+  /* DETALHES */
+  .event-details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+  .detail-box {
+    background: rgba(10,22,40,0.55); border: 1px solid rgba(77,166,255,0.2);
+    border-radius: 16px; padding: 16px 14px; text-align: center;
+    transition: transform 0.25s, border-color 0.25s;
+  }
+  .detail-box:hover { transform: translateY(-3px); border-color: rgba(77,166,255,0.55); }
+  .detail-box .icon { font-size: 1.6rem; margin-bottom: 6px; display: block; }
+  .detail-box .label { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--blue-sky); margin-bottom: 4px; }
+  .detail-box .value { font-size: 0.9rem; font-weight: 500; color: var(--white); line-height: 1.4; }
+  .detail-box.gold-border { border-color: rgba(245,200,66,0.4); }
+  .detail-box.gold-border .label { color: var(--gold); }
+
+  /* TIMELINE */
+  .timeline { background: rgba(10,22,40,0.4); border-radius: 14px; padding: 18px 20px; margin-bottom: 24px; border-left: 3px solid var(--blue-bright); }
+  .timeline-title { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--blue-sky); margin-bottom: 14px; }
+  .timeline-item { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid rgba(77,166,255,0.1); }
+  .timeline-item:last-child { border-bottom: none; }
+  .t-time { font-size: 1rem; font-weight: 700; color: var(--gold); min-width: 52px; font-family: 'Share Tech Mono', monospace; }
+  .t-dot { width: 8px; height: 8px; background: var(--blue-bright); border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px var(--blue-bright); }
+  .t-dot.gold { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+  .t-desc { font-size: 0.85rem; color: var(--white); }
+  .t-sub { font-size: 0.72rem; color: var(--blue-light); margin-top: 2px; }
+
+  /* ENDEREÇO */
+  .address-box {
+    background: rgba(10,22,40,0.4); border: 1px solid rgba(245,200,66,0.2);
+    border-radius: 14px; padding: 16px 18px; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .address-box .map-icon { font-size: 1.6rem; flex-shrink: 0; margin-top: 2px; }
+  .address-box .addr-text { font-size: 0.82rem; color: var(--blue-light); line-height: 1.6; }
+  .address-box .addr-text strong { color: var(--white); display: block; margin-bottom: 2px; }
+
+  /* CONFIRMAÇÃO */
+  /* COUNTDOWN */
+  .countdown-section {
+    margin: 32px 0 8px;
+    text-align: center;
+    animation: fadeUp 0.9s ease 0.7s both;
+  }
+  .countdown-label {
+    font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--blue-sky); margin-bottom: 14px;
+  }
+  .countdown-grid {
+    display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+  .cd-box {
+    background: rgba(10,22,40,0.65);
+    border: 1px solid rgba(30,106,255,0.35);
+    border-radius: 14px; padding: 14px 10px; min-width: 70px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .cd-box:hover { border-color: rgba(77,166,255,0.7); }
+  .cd-box::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(30,106,255,0.08), transparent);
+  }
+  .cd-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 2rem; font-weight: 700; line-height: 1;
+    color: var(--white);
+    text-shadow: 0 0 18px rgba(30,106,255,0.8);
+    display: block;
+  }
+  .cd-unit {
+    font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--blue-light); margin-top: 5px; display: block;
+  }
+  .cd-box.highlight .cd-num { color: var(--gold); text-shadow: 0 0 18px rgba(245,200,66,0.7); }
+  .cd-box.highlight { border-color: rgba(245,200,66,0.4); }
+  .cd-sep {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.8rem; color: rgba(77,166,255,0.5);
+    align-self: center; animation: blink 1s step-end infinite;
+  }
+  .cd-done {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem; color: var(--green-code);
+    background: rgba(0,255,159,0.08);
+    border: 1px solid rgba(0,255,159,0.25);
+    border-radius: 12px; padding: 14px 24px;
+    display: inline-block;
+    animation: pulseGlow 1.5s ease-in-out infinite;
+  }
+
+  .confirm-section { margin-top: 28px; text-align: center; animation: fadeUp 0.9s ease 0.8s both; }
+  .confirm-title { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--blue-light); margin-bottom: 16px; }
+  .confirm-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--blue-bright), var(--blue-sky));
+    color: white; font-family: 'DM Sans', sans-serif; font-weight: 600;
+    font-size: 0.9rem; letter-spacing: 1px; padding: 14px 36px;
+    border-radius: 100px; text-decoration: none; border: none; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(30,106,255,0.45);
+    transition: transform 0.2s, box-shadow 0.2s; margin: 0 6px 10px;
+  }
+  .confirm-btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 8px 30px rgba(30,106,255,0.6); }
+  .confirm-btn.outline {
+    background: transparent; border: 2px solid var(--blue-bright); color: var(--blue-sky); box-shadow: none;
+  }
+  .confirm-btn.outline:hover { background: rgba(30,106,255,0.1); }
+
+  /* RODAPÉ */
+  .footer { text-align: center; margin-top: 40px; font-size: 0.75rem; color: rgba(168,212,255,0.45); animation: fadeUp 1s ease 1s both; }
+  .footer .hearts { letter-spacing: 5px; font-size: 1rem; display: block; margin-bottom: 6px; }
+  .footer .code-footer { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: rgba(0,255,159,0.3); margin-top: 6px; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+
+  @media (max-width: 480px) {
+    .card { padding: 24px 18px; }
+    .wrapper { padding: 32px 16px 48px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+<canvas id="stars-canvas"></canvas>
+<div class="bubbles" id="bubbles"></div>
+
+<div class="wrapper">
+
+  <div class="top-celebration">
+    <span class="emoji-row">🎓 ✨ 🎉</span>
+    <span class="badge">Você está convidado(a)!</span>
+  </div>
+
+  <!-- Banner de código -->
+  <div class="code-banner">
+    <span class="kw" style="color:#79b8ff">System</span>.<span style="color:#ffb86c">out</span>.<span style="color:#ffb86c">println</span>(<span style="color:#00ff9f">"Formado em Sistemas de Informação! 🎓"</span>);<span class="cursor">█</span>
+  </div>
+
+  <!-- Foto -->
+  <div class="photo-wrapper">
+    <div class="photo-glow"></div>
+    <div class="photo-ring"></div>
+    <div class="photo-circle">
+        <img src="convite.png" alt="Foto do Marcos" style="border-radius: 50%;"> 
+        </div>
+  </div>
+
+  <!-- Nome -->
+  <div class="grad-name">Marcos Vinicius</div>
+  <div class="grad-course">Sistemas de Informação · UFOPA</div>
+  <div class="grad-course-code"><span>// Bacharel em Sistemas de Informação 🚀</span></div>
+
+  <!-- Card -->
+  <div class="card">
+
+    <p class="invite-text">
+      É com muita alegria que convido você para celebrar comigo<br>
+      <strong>um dos maiores momentos da minha vida</strong> — a minha outorga de grau! 🎊
+    </p>
+
+    <!-- Linha de código decorativa -->
+    <div class="code-line">
+      <span class="kw">const</span> evento = {<br>
+      &nbsp;&nbsp;data: <span class="str">"13/03/2026"</span>, hora: <span class="str">"17:00"</span>,<br>
+      &nbsp;&nbsp;formando: <span class="str">"Marcos Vinicius"</span>,<br>
+      &nbsp;&nbsp;status: <span class="str">"FORMADO! 🎓"</span><br>
+      };
+    </div>
+
+    <!-- Detalhes -->
+    <div class="event-details">
+      <div class="detail-box gold-border">
+        <span class="icon">📅</span>
+        <div class="label">Data</div>
+        <div class="value">Sexta-feira<br>13 de março</div>
+      </div>
+      <div class="detail-box gold-border">
+        <span class="icon">🕔</span>
+        <div class="label">Cerimônia</div>
+        <div class="value">17h00<br><small style="font-size:0.75rem;color:var(--blue-light)"></small></div>
+      </div>
+      <div class="detail-box" style="grid-column: 1 / -1;">
+        <span class="icon">🏛️</span>
+        <div class="label">Local</div>
+        <div class="value">Auditório do Bloco Laranja<br>
+          <small style="font-size:0.75rem;color:var(--blue-light)">Unidade Tapajós — UFOPA</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline">
+      <div class="timeline-title">⏱ Programação do dia</div>
+      <div class="timeline-item">
+        <div class="t-time">16:15</div>
+        <div class="t-dot gold"></div>
+        <div>
+          <div class="t-desc">📸 Sessão de fotos</div>
+          <div class="t-sub">Chegue cedo para não perder nenhum clique!</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-time">17:00</div>
+        <div class="t-dot"></div>
+        <div>
+          <div class="t-desc">🎓 Início da Cerimônia</div>
+          <div class="t-sub">Entrada dos formandos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Endereço -->
+    <div class="address-box">
+      <div class="map-icon">📍</div>
+      <div class="addr-text">
+        <strong>Auditório do Bloco Laranja (Blocos Modulares)</strong>
+        Campus Santarém — Unidade Tapajós, UFOPA<br>
+        Rua Vera Paz, s/n — Bairro Salé, Santarém/PA
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Confirmação -->
+  <!-- Contagem regressiva -->
+  <div class="countdown-section">
+    <div class="countdown-label">⏳ Faltam para a cerimônia</div>
+    <div class="countdown-grid" id="countdown-grid">
+      <div class="cd-box" id="cd-days">
+        <span class="cd-num" id="cd-d">--</span>
+        <span class="cd-unit">dias</span>
+      </div>
+      <div class="cd-sep">:</div>
+      <div class="cd-box" id="cd-hours">
+        <span class="cd-num" id="cd-h">--</span>
+        <span class="cd-unit">horas</span>
+      </div>
+      <div class="cd-sep">:</div>
+      <div class="cd-box" id="cd-mins">
+        <span class="cd-num" id="cd-m">--</span>
+        <span class="cd-unit">min</span>
+      </div>
+      <div class="cd-sep">:</div>
+      <div class="cd-box highlight" id="cd-secs">
+        <span class="cd-num" id="cd-s">--</span>
+        <span class="cd-unit">seg</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-section">
+    <div class="confirm-title">💙 Confirme sua presença</div>
+    <a class="confirm-btn" href="https://wa.me/5593991599172?text=Ol%C3%A1!%20Confirmo%20minha%20presen%C3%A7a%20na%20sua%20outorga!%20%F0%9F%8E%93%F0%9F%8E%89" target="_blank">
+      ✅ Vou comparecer!
+    </a>
+    <a class="confirm-btn outline" href="https://wa.me/5593991599172?text=Poxa%2C%20infelizmente%20n%C3%A3o%20poderei%20ir%20na%20sua%20outorga.%20Mas%20parab%C3%A9ns%20pela%20conquista!%20%F0%9F%8E%93%F0%9F%92%99" target="_blank">
+      😢 Não poderei ir
+    </a>
+  </div>
+
+  <!-- Rodapé -->
+  <div class="footer">
+    <span class="hearts">💙 🎓 💙</span>
+    Feito com amor para celebrar essa conquista incrível!
+    <div class="code-footer">// end of graduation.exe — successfully compiled ✓</div>
+  </div>
+
+</div>
+
+<script>
+// MATRIX RAIN
+const mCanvas = document.getElementById('matrix-canvas');
+const mCtx = mCanvas.getContext('2d');
+function resizeMatrix() { mCanvas.width = window.innerWidth; mCanvas.height = window.innerHeight; }
+resizeMatrix(); window.addEventListener('resize', resizeMatrix);
+const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ';
+const cols = Math.floor(window.innerWidth / 18);
+const drops = Array(cols).fill(1);
+setInterval(() => {
+  mCtx.fillStyle = 'rgba(6,14,31,0.05)';
+  mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+  mCtx.fillStyle = '#1e6aff';
+  mCtx.font = '13px Share Tech Mono, monospace';
+  drops.forEach((y, i) => {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    mCtx.fillText(char, i * 18, y * 18);
+    if (y * 18 > mCanvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  });
+}, 60);
+
+// STARS
+const sCanvas = document.getElementById('stars-canvas');
+const sCtx = sCanvas.getContext('2d');
+let stars = [];
+function resizeStars() {
+  sCanvas.width = window.innerWidth; sCanvas.height = window.innerHeight;
+  stars = Array.from({length:120}, () => ({ x:Math.random()*sCanvas.width, y:Math.random()*sCanvas.height, r:Math.random()*1.5+0.3, a:Math.random(), da:(Math.random()-0.5)*0.008 }));
+}
+function drawStars() {
+  sCtx.clearRect(0,0,sCanvas.width,sCanvas.height);
+  stars.forEach(s => { s.a+=s.da; if(s.a>1||s.a<0.1) s.da*=-1; sCtx.beginPath(); sCtx.arc(s.x,s.y,s.r,0,Math.PI*2); sCtx.fillStyle=`rgba(255,255,255,${s.a})`; sCtx.fill(); });
+  requestAnimationFrame(drawStars);
+}
+resizeStars(); window.addEventListener('resize', resizeStars); drawStars();
+
+// CODE SYMBOLS (replacing bubbles)
+const bubblesEl = document.getElementById('bubbles');
+const symbols = ['{ }', '</>', ';', '01', '=>', '[ ]', '&&', '//', '++', '!=', '( )', '/**'];
+const symColors = ['rgba(30,106,255,0.5)', 'rgba(77,166,255,0.45)', 'rgba(0,255,159,0.4)', 'rgba(245,200,66,0.4)'];
+for(let i=0; i<22; i++){
+  const b = document.createElement('div'); b.className = 'code-symbol';
+  const sym = symbols[Math.floor(Math.random() * symbols.length)];
+  const color = symColors[Math.floor(Math.random() * symColors.length)];
+  const size = 0.75 + Math.random() * 1.1;
+  b.textContent = sym;
+  b.style.cssText = `left:${Math.random()*100}%;font-size:${size}rem;color:${color};animation-duration:${11+Math.random()*15}s;animation-delay:${Math.random()*13}s;`;
+  bubblesEl.appendChild(b);
+}
+
+// BINARY FLOATS
+const binaries = ['01001101', '11001010', '10110101', '00110011', '01010111', '10101010', '01100101', '11110000'];
+for(let i=0; i<18; i++){
+  const el = document.createElement('div');
+  el.className = 'binary-float';
+  el.textContent = binaries[Math.floor(Math.random()*binaries.length)];
+  el.style.cssText = `left:${Math.random()*100}%;animation-duration:${12+Math.random()*16}s;animation-delay:${Math.random()*14}s;font-size:${0.55+Math.random()*0.3}rem;`;
+  document.body.appendChild(el);
+}
+
+// COUNTDOWN — sexta 13/03/2025 às 17:00 (Santarém, horário de Brasília UTC-3)
+const target = new Date('2026-03-13T17:00:00-03:00');
+function updateCountdown() {
+  const now = new Date();
+  const diff = target - now;
+  if (diff <= 0) {
+    document.getElementById('countdown-grid').innerHTML =
+      '<div class="cd-done">🎓 A cerimônia já começou! Parabéns, Marcos! 🎉</div>';
+    return;
+  }
+  const days  = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins  = Math.floor((diff % 3600000)  / 60000);
+  const secs  = Math.floor((diff % 60000)    / 1000);
+  document.getElementById('cd-d').textContent = String(days).padStart(2,'0');
+  document.getElementById('cd-h').textContent = String(hours).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(mins).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(secs).padStart(2,'0');
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+const colors=['#1e6aff','#4da6ff','#f5c842','#a8d4ff','#00ff9f','#ffffff'];
+for(let i=0;i<25;i++){
+  const c=document.createElement('div'); c.className='confetti-piece';
+  c.style.cssText=`left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*8}s;opacity:${0.4+Math.random()*0.6};`;
+  document.body.appendChild(c);
+}
+</script>
+</body>
+</html>
